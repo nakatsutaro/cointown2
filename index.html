@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#D6473F">
+<title>コインタウン商店街 - おかねマスター</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Kosugi+Maru&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFF6E9;
+  --paper2:#FFEFD9;
+  --ink:#4A3728;
+  --ink-soft:#8A7A68;
+  --c100:#C9CFD6; --c100-dk:#9399A3; --c100-tx:#5B6169;
+  --c10:#CC7E4E; --c10-dk:#9E5B2E; --c10-tx:#3E2410;
+  --c1:#EEF0F2; --c1-dk:#C6CBD1; --c1-tx:#5B6169;
+  --red:#D6473F; --red-dk:#B23830;
+  --green:#4E9A6E; --green-dk:#357A50;
+  --gold:#F2B705; --gold-dk:#C99400;
+  --blue:#4E86C1; --blue-dk:#356396;
+  --card:#FFFFFF;
+  --shadow:0 8px 22px rgba(74,55,40,.14);
+  --shadow-sm:0 3px 8px rgba(74,55,40,.10);
+  --radius-lg:24px;
+  --radius-md:16px;
+  --radius-sm:10px;
+  --font-display:'M PLUS Rounded 1c', sans-serif;
+  --font-body:'M PLUS Rounded 1c', sans-serif;
+  --font-num:'Kosugi Maru', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-body);
+  background:
+    radial-gradient(circle at 12% 8%, #FFE9C4 0%, transparent 40%),
+    radial-gradient(circle at 90% 85%, #FFE0D0 0%, transparent 45%),
+    var(--paper);
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001s !important; animation-iteration-count:1 !important; transition-duration:.001s !important;}
+}
+button{font-family:inherit;cursor:pointer;}
+button:focus-visible, .tabBtn:focus-visible, .numkey:focus-visible{
+  outline:3px solid var(--blue); outline-offset:2px;
+}
+#app{width:100%;max-width:480px;min-height:100vh;background:var(--paper);position:relative;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(74,55,40,.10);padding-bottom:78px;}
+
+/* ---------- header / noren ---------- */
+.norenWrap{position:relative;padding-top:8px;}
+.norenBand{
+  background:linear-gradient(180deg,var(--red) 0%, var(--red-dk) 100%);
+  color:#fff;text-align:center;padding:14px 12px 20px;
+  border-radius:0 0 6px 6px;
+  animation:swayIn .6s ease-out;
+  transform-origin:top center;
+}
+@keyframes swayIn{from{transform:rotate(-2deg) translateY(-10px);opacity:0;}to{transform:rotate(0) translateY(0);opacity:1;}}
+.norenBand h1{margin:0;font-size:22px;letter-spacing:.06em;font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.15);}
+.norenBand .sub{font-size:11px;opacity:.9;margin-top:2px;letter-spacing:.08em;}
+.norenSlats{display:flex;margin-top:-1px;}
+.slat{flex:1;height:16px;background:var(--red-dk);margin:0 1.5px;
+  clip-path:polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);}
+
+/* ---------- header mascot mini + status ---------- */
+.headerRow{display:flex;align-items:center;gap:10px;padding:10px 14px 4px;}
+.miniMascot{font-size:26px;background:#fff;border:3px solid var(--gold);border-radius:50%;
+  width:44px;height:44px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-sm);flex-shrink:0;}
+.statusBar{flex:1;background:var(--card);border-radius:var(--radius-md);padding:8px 12px;box-shadow:var(--shadow-sm);}
+.statusTop{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:var(--ink-soft);}
+.lvBadge{background:var(--gold);color:#5B4200;border-radius:20px;padding:2px 10px;font-weight:800;font-size:13px;}
+.starMedalRow{display:flex;gap:12px;font-family:var(--font-num);}
+.progressOuter{margin-top:6px;background:#F0E6D6;border-radius:10px;height:8px;overflow:hidden;}
+.progressInner{background:linear-gradient(90deg,var(--gold),#FFD34D);height:100%;border-radius:10px;transition:width .5s ease;}
+
+/* ---------- tabs / screens ---------- */
+.screen{padding:10px 14px 16px;}
+.hidden{display:none !important;}
+
+/* ---------- mascot + bubble (play screen) ---------- */
+.mascotRow{display:flex;align-items:flex-end;gap:10px;margin:8px 2px 10px;}
+.mascotBig{font-size:52px;position:relative;filter:drop-shadow(0 4px 3px rgba(0,0,0,.15));transition:transform .25s;}
+.mascotBig.bump{animation:bump .5s;}
+@keyframes bump{0%{transform:scale(1) rotate(0);}30%{transform:scale(1.18) rotate(-6deg);}60%{transform:scale(.94) rotate(4deg);}100%{transform:scale(1) rotate(0);}}
+.accessory{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:22px;}
+.bubble{background:#fff;border-radius:16px;padding:8px 12px;font-size:13px;font-weight:700;box-shadow:var(--shadow-sm);position:relative;max-width:250px;color:var(--ink);}
+.bubble:after{content:"";position:absolute;left:-6px;bottom:10px;border-width:6px 8px 6px 0;border-style:solid;border-color:transparent #fff transparent transparent;}
+
+/* ---------- game card (stall) ---------- */
+.stall{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow);overflow:hidden;}
+.awning{height:14px;background:repeating-linear-gradient(115deg,var(--red) 0 14px, #fff 14px 28px);}
+.stallBody{padding:16px;}
+.modeTag{display:inline-block;background:var(--paper2);color:var(--red-dk);font-weight:800;font-size:12px;
+  border-radius:20px;padding:4px 12px;margin-bottom:8px;}
+.question{font-size:19px;font-weight:800;line-height:1.5;text-align:center;margin:6px 0 14px;}
+.itemCard{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--paper2);
+  border-radius:var(--radius-md);padding:12px;margin-bottom:12px;}
+.itemCard .emo{font-size:34px;}
+.priceTag{background:var(--red);color:#fff;font-weight:800;border-radius:8px;padding:4px 10px;font-family:var(--font-num);font-size:16px;}
+
+/* coins */
+.coin{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;
+  font-family:var(--font-num);box-shadow:inset 0 2px 3px rgba(255,255,255,.6), inset 0 -3px 4px rgba(0,0,0,.15), 0 2px 3px rgba(0,0,0,.18);
+  border:2px solid;}
+.coin.c100{width:46px;height:46px;font-size:13px;background:radial-gradient(circle at 35% 30%,#E4E8EC,var(--c100));color:var(--c100-tx);border-color:var(--c100-dk);}
+.coin.c10{width:40px;height:40px;font-size:12px;background:radial-gradient(circle at 35% 30%,#E3A578,var(--c10));color:#fff;border-color:var(--c10-dk);}
+.coin.c1{width:34px;height:34px;font-size:11px;background:radial-gradient(circle at 35% 30%,#FFFFFF,var(--c1));color:var(--c1-tx);border-color:var(--c1-dk);}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;align-items:center;min-height:50px;margin:10px 0;}
+.trayGroup{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.stackX{font-family:var(--font-num);font-weight:800;font-size:13px;color:var(--ink-soft);margin-left:2px;}
+.trayEmpty{color:var(--ink-soft);font-size:13px;padding:12px;}
+
+/* coin controls */
+.coinControls{display:flex;justify-content:space-around;gap:8px;margin:10px 0;}
+.coinControl{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.ctrlBtns{display:flex;align-items:center;gap:6px;}
+.ctrlBtn{width:34px;height:34px;border-radius:50%;border:none;font-size:18px;font-weight:800;color:#fff;
+  background:var(--blue);box-shadow:var(--shadow-sm);transition:transform .1s;}
+.ctrlBtn:active{transform:scale(.88);}
+.ctrlBtn.minus{background:#B0785B;}
+.ctrlCount{font-family:var(--font-num);font-weight:800;min-width:20px;text-align:center;font-size:15px;}
+.totalDisplay{text-align:center;font-family:var(--font-num);font-size:26px;font-weight:800;color:var(--red-dk);margin:8px 0;}
+.yen{font-size:15px;margin-left:2px;}
+
+.answerBtn{display:block;width:100%;padding:13px;border:none;border-radius:14px;background:linear-gradient(180deg,var(--green),var(--green-dk));
+  color:#fff;font-size:17px;font-weight:800;box-shadow:var(--shadow-sm);transition:transform .1s;margin-top:8px;}
+.answerBtn:active{transform:scale(.97);}
+
+/* numpad */
+.answerBox{text-align:center;font-family:var(--font-num);font-size:28px;font-weight:800;background:var(--paper2);
+  border-radius:12px;padding:10px;margin:10px 0;min-height:44px;color:var(--red-dk);letter-spacing:.05em;}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.numkey{padding:14px 0;border:none;border-radius:12px;background:#fff;border:2px solid #EEE0CB;font-size:19px;
+  font-weight:800;font-family:var(--font-num);color:var(--ink);box-shadow:var(--shadow-sm);transition:transform .1s;}
+.numkey:active{transform:scale(.93);}
+.numkey.wide{font-size:13px;background:#F3E4CE;}
+.numkey.submit{grid-column:span 1;background:linear-gradient(180deg,var(--green),var(--green-dk));color:#fff;font-size:14px;}
+
+/* choice buttons (exchange / compare) */
+.choiceCol{display:flex;flex-direction:column;gap:9px;margin-top:6px;}
+.choiceBtn{padding:13px;border-radius:14px;border:2px solid #EEE0CB;background:#fff;font-size:15px;font-weight:700;
+  color:var(--ink);box-shadow:var(--shadow-sm);transition:transform .1s;}
+.choiceBtn:active{transform:scale(.97);}
+
+.comparePanels{display:flex;gap:10px;}
+.comparePanel{flex:1;background:var(--paper2);border-radius:var(--radius-md);padding:10px;text-align:center;}
+.comparePanel .tray{min-height:70px;}
+.compareBtn{width:100%;margin-top:8px;padding:11px;border:none;border-radius:12px;font-weight:800;color:#fff;
+  background:linear-gradient(180deg,var(--blue),var(--blue-dk));box-shadow:var(--shadow-sm);}
+.compareBtn:active{transform:scale(.96);}
+
+/* message + hint */
+#message{min-height:22px;text-align:center;font-weight:800;font-size:14px;margin-top:10px;color:var(--green-dk);}
+.hintBox{background:#FFF3D6;border:2px dashed var(--gold-dk);border-radius:12px;padding:10px;font-size:13px;
+  margin-top:8px;text-align:center;color:#6B4E00;font-weight:700;}
+.skipBtn{display:block;margin:8px auto 0;background:none;border:none;color:var(--blue-dk);font-weight:800;
+  font-size:13px;text-decoration:underline;}
+
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:#fff;box-shadow:0 -4px 14px rgba(0,0,0,.08);display:flex;border-radius:20px 20px 0 0;overflow:hidden;z-index:50;}
+.tabBtn{flex:1;border:none;background:none;padding:10px 4px 12px;display:flex;flex-direction:column;align-items:center;
+  gap:2px;font-size:10px;font-weight:800;color:var(--ink-soft);}
+.tabBtn .ic{font-size:21px;}
+.tabBtn.active{color:var(--red-dk);}
+.tabBtn.active .ic{filter:drop-shadow(0 0 0 var(--red));transform:translateY(-2px);}
+
+/* ---------- shop ---------- */
+.sectionTitle{font-weight:800;font-size:16px;margin:14px 0 8px;color:var(--ink);}
+.medalHead{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--card);border-radius:var(--radius-md);
+  padding:12px;box-shadow:var(--shadow-sm);font-family:var(--font-num);font-size:22px;font-weight:800;color:var(--gold-dk);}
+.itemGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;}
+.shopItem{background:var(--card);border-radius:var(--radius-md);padding:12px;text-align:center;box-shadow:var(--shadow-sm);}
+.shopItem .emo{font-size:32px;}
+.shopItem .nm{font-weight:800;font-size:13px;margin:4px 0;}
+.shopItem .cost{font-family:var(--font-num);color:var(--gold-dk);font-weight:800;font-size:13px;margin-bottom:6px;}
+.shopBtn{width:100%;padding:8px;border:none;border-radius:10px;font-weight:800;font-size:12px;color:#fff;background:var(--blue);}
+.shopBtn.owned{background:var(--green);}
+.shopBtn.equipped{background:var(--red);}
+.shopBtn:disabled{background:#D8D0C2;color:#8A7F6B;}
+
+/* ---------- collection ---------- */
+.badgeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
+.badgeCell{background:var(--card);border-radius:var(--radius-md);padding:10px 4px;text-align:center;box-shadow:var(--shadow-sm);}
+.badgeCell .emo{font-size:28px;}
+.badgeCell .nm{font-size:10px;font-weight:800;margin-top:4px;line-height:1.3;}
+.badgeCell.locked{opacity:.4;}
+
+/* ---------- settings ---------- */
+.settingRow{display:flex;justify-content:space-between;align-items:center;background:var(--card);border-radius:var(--radius-md);
+  padding:12px 14px;box-shadow:var(--shadow-sm);margin-bottom:10px;font-weight:700;font-size:14px;}
+.switch{position:relative;width:46px;height:26px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;inset:0;background:#D8D0C2;border-radius:20px;transition:.2s;cursor:pointer;}
+.slider:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+input:checked + .slider{background:var(--green);}
+input:checked + .slider:before{transform:translateX(20px);}
+.statBox{background:var(--card);border-radius:var(--radius-md);padding:12px 14px;box-shadow:var(--shadow-sm);margin-bottom:10px;font-size:13px;}
+.statBox b{color:var(--red-dk);}
+.dangerBtn{width:100%;padding:12px;border:none;border-radius:12px;background:#fff;border:2px solid var(--red);
+  color:var(--red-dk);font-weight:800;margin-top:6px;}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;background:rgba(74,55,40,.55);display:flex;align-items:center;justify-content:center;
+  z-index:200;padding:20px;}
+.card200{background:#fff;border-radius:var(--radius-lg);padding:26px 22px;text-align:center;max-width:340px;box-shadow:var(--shadow);}
+.card200 .big{font-size:42px;}
+.lvBig{font-size:30px;font-weight:800;color:var(--red-dk);margin:8px 0;font-family:var(--font-num);}
+.card200 .closeBtn{margin-top:14px;padding:11px 26px;border:none;border-radius:12px;background:linear-gradient(180deg,var(--green),var(--green-dk));
+  color:#fff;font-weight:800;}
+
+#startOverlay{background:linear-gradient(160deg,#FFE3B0,var(--paper) 60%);flex-direction:column;gap:6px;}
+.startCard{text-align:center;}
+.startMascot{font-size:80px;animation:floaty 2.4s ease-in-out infinite;}
+@keyframes floaty{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.startTitle{font-size:24px;font-weight:800;margin:10px 0 2px;color:var(--red-dk);}
+.startSub{font-size:13px;color:var(--ink-soft);margin-bottom:18px;}
+.startBtn{padding:16px 44px;border:none;border-radius:20px;background:linear-gradient(180deg,var(--red),var(--red-dk));
+  color:#fff;font-size:19px;font-weight:800;box-shadow:0 6px 0 var(--red-dk);}
+.startBtn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--red-dk);}
+
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;
+  border-radius:20px;font-size:13px;font-weight:700;z-index:300;box-shadow:var(--shadow);max-width:90%;text-align:center;}
+.toast.gold{background:linear-gradient(90deg,var(--gold-dk),var(--gold));color:#4A3200;}
+
+.fx{position:fixed;top:0;pointer-events:none;z-index:999;}
+@keyframes fall{0%{transform:translateY(-30px) rotate(0deg);opacity:1;}100%{transform:translateY(100vh) rotate(360deg);opacity:0;}}
+
+.first-toast-space{height:2px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div class="norenWrap">
+    <div class="norenBand">
+      <h1>🏮 コインタウン商店街</h1>
+      <div class="sub">たぬきちと まなぶ おかねの べんきょう</div>
+    </div>
+    <div class="norenSlats">
+      <div class="slat"></div><div class="slat"></div><div class="slat"></div>
+      <div class="slat"></div><div class="slat"></div><div class="slat"></div>
+    </div>
+  </div>
+
+  <div class="headerRow">
+    <div class="miniMascot" id="miniMascot">🦝</div>
+    <div class="statusBar">
+      <div class="statusTop">
+        <span class="lvBadge" id="lvBadge">Lv1</span>
+        <span class="starMedalRow"><span>⭐ <span id="starCount">0</span></span><span>🪙 <span id="medalCount">0</span></span></span>
+      </div>
+      <div class="progressOuter"><div class="progressInner" id="progressInner" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- ================= PLAY SCREEN ================= -->
+  <section class="screen" id="screen-play">
+    <div class="mascotRow">
+      <div class="mascotBig" id="mascotBig">🦝<span class="accessory" id="accessoryEl"></span></div>
+      <div class="bubble" id="bubble">いっしょに べんきょうしよう！</div>
+    </div>
+
+    <div class="stall">
+      <div class="awning"></div>
+      <div class="stallBody">
+        <span class="modeTag" id="modeTitle">－</span>
+        <div class="question" id="question">－</div>
+        <div id="game"></div>
+        <div id="message"></div>
+        <div id="hintArea"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHOP SCREEN ================= -->
+  <section class="screen hidden" id="screen-shop">
+    <div class="medalHead">🪙 <span id="shopMedalCount">0</span> メダル</div>
+    <div class="sectionTitle">🎀 たぬきちの おしゃれ</div>
+    <div class="itemGrid" id="itemGrid"></div>
+  </section>
+
+  <!-- ================= COLLECTION SCREEN ================= -->
+  <section class="screen hidden" id="screen-collection">
+    <div class="sectionTitle">🏅 バッジずかん</div>
+    <div class="badgeGrid" id="badgeGrid"></div>
+  </section>
+
+  <!-- ================= SETTINGS SCREEN ================= -->
+  <section class="screen hidden" id="screen-settings">
+    <div class="sectionTitle">⚙️ せってい</div>
+    <div class="settingRow">
+      <span>🔊 おとを だす</span>
+      <label class="switch"><input type="checkbox" id="soundToggle" onchange="toggleSound()"><span class="slider"></span></label>
+    </div>
+
+    <div class="sectionTitle">👨‍👩‍👧 ほごしゃの かたへ</div>
+    <div class="statBox" id="parentStats">－</div>
+
+    <button class="dangerBtn" onclick="resetProgress()">きろくを ぜんぶ リセットする</button>
+  </section>
+
+  <!-- ================= TAB BAR ================= -->
+  <nav class="tabbar">
+    <button class="tabBtn active" id="tab-play" onclick="showScreen('play')"><span class="ic">🎮</span>あそぶ</button>
+    <button class="tabBtn" id="tab-shop" onclick="showScreen('shop')"><span class="ic">🛍️</span>おみせ</button>
+    <button class="tabBtn" id="tab-collection" onclick="showScreen('collection')"><span class="ic">🏅</span>ずかん</button>
+    <button class="tabBtn" id="tab-settings" onclick="showScreen('settings')"><span class="ic">⚙️</span>せってい</button>
+  </nav>
+
+  <!-- ================= OVERLAYS ================= -->
+  <div class="overlay" id="startOverlay">
+    <div class="startCard">
+      <div class="startMascot">🦝</div>
+      <div class="startTitle">コインタウン商店街</div>
+      <div class="startSub">たぬきちの おみせで<br>おかねの べんきょうを しよう！</div>
+      <button class="startBtn" onclick="beginGame()">▶ はじめる</button>
+    </div>
+  </div>
+
+  <div class="overlay hidden" id="levelupOverlay">
+    <div class="card200">
+      <div class="big">🎉</div>
+      <div>レベルアップ！</div>
+      <div class="lvBig">Lv <span id="lvNum">2</span></div>
+      <div id="lvUnlock" style="font-size:13px;color:var(--ink-soft);"></div>
+      <button class="closeBtn" onclick="closeLevelup()">やったー！</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* =========================================================
+   コインタウン商店街 - state & utilities
+   ========================================================= */
+let state = null;
+let answer = null;              // number | 'L' | 'R'
+let currentHint = null;         // string | null
+let wrongCount = 0;
+let numpadValue = '';
+let trayState = {100:0,10:0,1:0};
+let audioCtx = null;
+let toastQueue = [];
+let toastBusy = false;
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+function pickRandom(arr){ return arr[randInt(0,arr.length-1)]; }
+function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+
+function defaultState(){
+  return {
+    level:1, totalStars:0, medals:0, maxCombo:0, combo:0,
+    owned:[], equipped:null, badges:[], soundOn:true,
+    playDates:[], today:{date:todayStr(), solved:0, correct:0}, lastMode:null
+  };
+}
+
+function loadState(){
+  let raw = localStorage.getItem('kt_state_v2');
+  if(raw){
+    try{ state = Object.assign(defaultState(), JSON.parse(raw)); }
+    catch(e){ state = defaultState(); }
+  }else{
+    state = defaultState();
+    // 旧バージョンからの引き継ぎ
+    const oldLevel = +localStorage.getItem('kt_level');
+    const oldStars = +localStorage.getItem('kt_stars');
+    if(oldLevel){ state.level = oldLevel; state.totalStars = oldStars||0; state.medals = oldStars||0; }
+  }
+  const t = todayStr();
+  if(!state.playDates.includes(t)) state.playDates.push(t);
+  if(state.today.date !== t) state.today = {date:t, solved:0, correct:0};
+  saveState();
+}
+function saveState(){ localStorage.setItem('kt_state_v2', JSON.stringify(state)); }
+
+/* =========================================================
+   サウンド (Web Audio API)
+   ========================================================= */
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){}
+  }
+  if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+function tone(freq,dur,type,delay,vol){
+  if(!state.soundOn || !audioCtx) return;
+  type = type||'sine'; delay = delay||0; vol = vol===undefined?0.15:vol;
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq,t0);
+  gain.gain.setValueAtTime(0,t0);
+  gain.gain.linearRampToValueAtTime(vol,t0+0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001,t0+dur);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t0); osc.stop(t0+dur+0.03);
+}
+function playCorrect(){ tone(880,.12,'triangle',0,.16); tone(1320,.16,'triangle',.1,.16); }
+function playWrong(){ tone(200,.22,'sine',0,.10); }
+function playCoin(){ tone(1500,.05,'square',0,.08); tone(1900,.08,'square',.05,.08); }
+function playLevelUp(){ [660,880,1100,1320].forEach((f,i)=>tone(f,.16,'triangle',i*.12,.16)); }
+function playBadge(){ tone(990,.1,'square',0,.12); tone(1320,.14,'square',.09,.12); }
+
+/* =========================================================
+   画面遷移
+   ========================================================= */
+function showScreen(name){
+  ['play','shop','collection','settings'].forEach(s=>{
+    document.getElementById('screen-'+s).classList.toggle('hidden', s!==name);
+    document.getElementById('tab-'+s).classList.toggle('active', s===name);
+  });
+  if(name==='shop') renderShop();
+  if(name==='collection') renderCollection();
+  if(name==='settings') renderSettings();
+}
+
+function beginGame(){
+  ensureAudio();
+  document.getElementById('startOverlay').classList.add('hidden');
+  renderStatus();
+  showToast('🦝 せいかいすると ⭐スターと 🪙メダルが もらえるよ！');
+  nextGame();
+}
+
+/* =========================================================
+   ステータス表示
+   ========================================================= */
+function renderStatus(){
+  document.getElementById('lvBadge').textContent = 'Lv'+state.level;
+  document.getElementById('starCount').textContent = state.totalStars;
+  document.getElementById('medalCount').textContent = state.medals;
+  const need = state.level*5;
+  const prevNeed = (state.level-1)*5;
+  const pct = clamp(((state.totalStars-prevNeed)/(need-prevNeed))*100,0,100);
+  document.getElementById('progressInner').style.width = pct+'%';
+  renderMascotAccessory();
+}
+
+/* =========================================================
+   マスコット（たぬきち）
+   ========================================================= */
+const MSG = {
+  idle:['いっしょに べんきょうしよう！','どの もんだいかな？','たぬきちと がんばろう！','きょうも げんきに いこう！'],
+  correct:['やったね！せいかい！','ピッタリ！すごいよ！','その ちょうし！','たぬきちも うれしいな！'],
+  wrong:['おしい！もういちど かんがえてみよう','だいじょうぶ、もういちど！','ゆっくりで いいんだよ'],
+  levelup:['レベルアップ！すごいぞ！','たぬきちも びっくり！']
+};
+function showMascot(state_){
+  const el = document.getElementById('mascotBig');
+  el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  document.getElementById('bubble').textContent = pickRandom(MSG[state_]||MSG.idle);
+}
+function renderMascotAccessory(){
+  const map = {ribbon:'🎀',glasses:'🕶️',scarf:'🧣',hat:'🎩',flower:'🌸',crown:'👑'};
+  const acc = state.equipped ? (map[state.equipped]||'') : '';
+  document.getElementById('accessoryEl').textContent = acc;
+}
+
+/* =========================================================
+   トースト & エフェクト
+   ========================================================= */
+function showToast(text,gold){
+  toastQueue.push({text,gold});
+  if(!toastBusy) nextToast();
+}
+function nextToast(){
+  if(toastQueue.length===0){ toastBusy=false; return; }
+  toastBusy = true;
+  const {text,gold} = toastQueue.shift();
+  const t = document.createElement('div');
+  t.className = 'toast'+(gold?' gold':'');
+  t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.remove(); nextToast(); }, 2200);
+}
+function spawnConfetti(){
+  const emojis = ['⭐','🪙','✨'];
+  for(let i=0;i<12;i++){
+    const s = document.createElement('span');
+    s.className='fx';
+    s.textContent = pickRandom(emojis);
+    s.style.left = randInt(5,95)+'vw';
+    s.style.fontSize = randInt(16,26)+'px';
+    s.style.animation = 'fall '+randInt(900,1500)+'ms linear forwards';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1600);
+  }
+}
+
+/* =========================================================
+   金額の内訳ヒント
+   ========================================================= */
+function breakdown(n){
+  const h=Math.floor(n/100), rem=n%100, t=Math.floor(rem/10), o=rem%10;
+  const parts=[];
+  if(h) parts.push('100円×'+h);
+  if(t) parts.push('10円×'+t);
+  if(o) parts.push('1円×'+o);
+  return parts.length? parts.join(' と ') : '0円';
+}
+
+/* =========================================================
+   コイン表示ヘルパー
+   ========================================================= */
+function coinSpan(type){ return '<span class="coin c'+type+'">'+type+'</span>'; }
+function trayGroup(type,count){
+  if(!count) return '';
+  if(count<=6){
+    let out='<div class="trayGroup">';
+    for(let i=0;i<count;i++) out+=coinSpan(type);
+    return out+'</div>';
+  }
+  return '<div class="trayGroup">'+coinSpan(type)+'<span class="stackX">×'+count+'</span></div>';
+}
+function renderTrayHtml(h,t,o){
+  const body = trayGroup(100,h)+trayGroup(10,t)+trayGroup(1,o);
+  return '<div class="tray">'+(body || '<span class="trayEmpty">（コインなし）</span>')+'</div>';
+}
+
+/* =========================================================
+   ゲームモード定義
+   ========================================================= */
+const ITEM_FLAVORS = [
+  {n:'あめ',e:'🍬'},{n:'ジュース',e:'🧃'},{n:'えほん',e:'📕'},{n:'サッカーボール',e:'⚽'},
+  {n:'ノート',e:'📓'},{n:'アイスクリーム',e:'🍦'},{n:'えんぴつ',e:'✏️'},{n:'おにぎり',e:'🍙'},
+  {n:'ぬいぐるみ',e:'🧸'},{n:'ドーナツ',e:'🍩'}
+];
+function pickItem(){ return pickRandom(ITEM_FLAVORS); }
+
+const MODES = [
+  {id:'make', name:'🪙 おかねを つくろう', minLevel:1, fn:startMake},
+  {id:'read', name:'👀 よみとろう', minLevel:1, fn:startRead},
+  {id:'exchange', name:'🔁 こうかんやさん', minLevel:2, fn:startExchange},
+  {id:'shop', name:'🛒 おかいもの', minLevel:3, fn:startShopping},
+  {id:'compare', name:'⚖️ どっちが おおい？', minLevel:4, fn:startCompare},
+  {id:'change', name:'💰 おつり けいさん', minLevel:6, fn:startChange}
+];
+function unlockedModes(){ return MODES.filter(m=>state.level>=m.minLevel); }
+
+function nextGame(){
+  document.getElementById('message').textContent='';
+  document.getElementById('hintArea').innerHTML='';
+  wrongCount = 0; currentHint = null; numpadValue='';
+  trayState = {100:0,10:0,1:0};
+  const list = unlockedModes();
+  let m;
+  do{ m = pickRandom(list); }while(list.length>1 && m.id===state.lastMode);
+  state.lastMode = m.id;
+  document.getElementById('modeTitle').textContent = m.name;
+  m.fn();
+}
+
+/* ---- おかねを つくろう ---- */
+function startMake(){
+  const max = Math.min(999, 80+state.level*70);
+  answer = randInt(10,max);
+  currentHint = null;
+  document.getElementById('question').innerHTML = answer+'円 を つくってね！';
+  document.getElementById('game').innerHTML = trayControlsHtml();
+}
+function trayControlsHtml(){
+  return '<div class="coinControls">'+
+    [100,10,1].map(d=>
+      '<div class="coinControl"><div class="coin c'+d+'">'+d+'</div>'+
+      '<div class="ctrlBtns"><button class="ctrlBtn minus" onclick="chg('+d+',-1)">－</button>'+
+      '<span class="ctrlCount" id="cnt'+d+'">0</span>'+
+      '<button class="ctrlBtn plus" onclick="chg('+d+',1)">＋</button></div></div>'
+    ).join('') +
+    '</div>'+
+    '<div id="trayPreview" class="tray"><span class="trayEmpty">（コインなし）</span></div>'+
+    '<div class="totalDisplay" id="totalDisplay">0<span class="yen">円</span></div>'+
+    '<button class="answerBtn" onclick="checkTrayAnswer()">こたえる</button>';
+}
+function chg(d,delta){
+  trayState[d] = clamp((trayState[d]||0)+delta, 0, 20);
+  document.getElementById('cnt'+d).textContent = trayState[d];
+  document.getElementById('trayPreview').innerHTML = renderTrayHtml(trayState[100],trayState[10],trayState[1]);
+  const total = trayState[100]*100+trayState[10]*10+trayState[1];
+  document.getElementById('totalDisplay').innerHTML = total+'<span class="yen">円</span>';
+  playCoin();
+}
+function checkTrayAnswer(){
+  const total = trayState[100]*100+trayState[10]*10+trayState[1];
+  submitAnswer(total);
+}
+
+/* ---- よみとろう ---- */
+function startRead(){
+  const cap = Math.min(9, 2+Math.floor(state.level/2));
+  const h = randInt(1,cap);
+  const t = randInt(0,9);
+  const o = randInt(0,9);
+  answer = h*100+t*10+o;
+  currentHint = null;
+  document.getElementById('question').textContent = 'ぜんぶで いくら？';
+  document.getElementById('game').innerHTML =
+    renderTrayHtml(h,t,o) +
+    numpadHtml();
+}
+
+/* ---- こうかんやさん ---- */
+function startExchange(){
+  const variants = state.level<3 ? ['mc10to1','mc1to10'] : ['mc10to1','mc1to10','num100to10','num10to1','num10to100'];
+  const v = pickRandom(variants);
+  let q='', game='';
+  if(v==='mc10to1'){
+    answer=1;
+    currentHint = '10円玉が10まいで100円と おなじ おおきさだよ';
+    q = '10円玉 10まい → ？';
+    game = choiceHtml(['100円玉 1まい','10円玉 1まい','1円玉 10まい'],[1,2,3]);
+  }else if(v==='mc1to10'){
+    answer=2;
+    currentHint = '1円玉が10まいで10円と おなじ おおきさだよ';
+    q = '1円玉 10まい → ？';
+    game = choiceHtml(['100円玉 1まい','10円玉 1まい','1円玉 1まい'],[1,2,3]);
+  }else if(v==='num100to10'){
+    const n = randInt(1,4);
+    answer = n*10;
+    currentHint = '100円は10円が10こぶんだから、'+n+'まい分で '+(n*10)+'まいだよ';
+    q = '100円玉 '+n+'まいは、10円玉なら なんまい？';
+    game = numpadHtml();
+  }else if(v==='num10to1'){
+    const n = randInt(1,6);
+    answer = n*10;
+    currentHint = '10円は1円が10こぶんだから、'+n+'まい分で '+(n*10)+'まいだよ';
+    q = '10円玉 '+n+'まいは、1円玉なら なんまい？';
+    game = numpadHtml();
+  }else{
+    const n = randInt(1,5);
+    answer = n;
+    currentHint = '10円玉10まいで100円 1まい分になるよ';
+    q = '10円玉が '+(n*10)+'まい あります。100円玉なら なんまい？';
+    game = numpadHtml();
+  }
+  document.getElementById('question').textContent = q;
+  document.getElementById('game').innerHTML = game;
+}
+function choiceHtml(labels, values){
+  return '<div class="choiceCol">'+labels.map((l,i)=>
+    '<button class="choiceBtn" onclick="submitAnswer('+values[i]+')">'+l+'</button>').join('')+'</div>';
+}
+
+/* ---- おかいもの ---- */
+function startShopping(){
+  const item = pickItem();
+  const max = Math.min(600, 60+state.level*60);
+  answer = randInt(10,max);
+  currentHint = null;
+  document.getElementById('question').innerHTML =
+    '<div class="itemCard"><span class="emo">'+item.e+'</span><div><div>'+item.n+'</div><span class="priceTag">'+answer+'円</span></div></div>'+
+    'ちょうどの きんがくを だしてね！';
+  document.getElementById('game').innerHTML = trayControlsHtml();
+}
+
+/* ---- どっちが おおい？ ---- */
+function startCompare(){
+  const max = Math.min(500, 80+state.level*50);
+  let A = randInt(10,max), B = randInt(10,max);
+  while(B===A) B = randInt(10,max);
+  const bd = n => ({h:Math.floor(n/100), t:Math.floor((n%100)/10), o:n%10});
+  const a = bd(A), b = bd(B);
+  answer = A>B ? 'L' : 'R';
+  currentHint = A+'円と'+B+'円 では、'+Math.max(A,B)+'円のほうが おおいよ';
+  document.getElementById('question').textContent = 'どっちが おおい？';
+  document.getElementById('game').innerHTML =
+    '<div class="comparePanels">'+
+      '<div class="comparePanel">'+renderTrayHtml(a.h,a.t,a.o)+'<button class="compareBtn" onclick="submitAnswer(\'L\')">こっち！</button></div>'+
+      '<div class="comparePanel">'+renderTrayHtml(b.h,b.t,b.o)+'<button class="compareBtn" onclick="submitAnswer(\'R\')">こっち！</button></div>'+
+    '</div>';
+}
+
+/* ---- おつり けいさん ---- */
+function startChange(){
+  const item = pickItem();
+  const maxPrice = Math.min(480, 40+state.level*35);
+  const price = randInt(10,maxPrice);
+  const payment = Math.ceil((price+1)/100)*100;
+  const change = payment - price;
+  answer = change;
+  currentHint = payment+'円 － '+price+'円 = '+change+'円';
+  document.getElementById('question').innerHTML =
+    '<div class="itemCard"><span class="emo">'+item.e+'</span><div><div>'+item.n+'</div><span class="priceTag">'+price+'円</span></div></div>'+
+    '100円玉を '+(payment/100)+'まい だしました。<br>おつりは いくら？';
+  document.getElementById('game').innerHTML = numpadHtml();
+}
+
+/* ---- 数字入力パッド ---- */
+function numpadHtml(){
+  numpadValue='';
+  return '<div class="answerBox" id="answerBox">　<span class="yen">円</span></div>'+
+    '<div class="numpad">'+
+      [1,2,3,4,5,6,7,8,9].map(n=>'<button class="numkey" onclick="numInput('+n+')">'+n+'</button>').join('')+
+      '<button class="numkey wide" onclick="numClear()">けす</button>'+
+      '<button class="numkey" onclick="numInput(0)">0</button>'+
+      '<button class="numkey submit" onclick="numSubmit()">こたえる</button>'+
+    '</div>';
+}
+function numInput(n){ if(numpadValue.length<4){ numpadValue += n; updateAnswerBox(); playCoin(); } }
+function numClear(){ numpadValue=''; updateAnswerBox(); }
+function updateAnswerBox(){
+  const el = document.getElementById('answerBox');
+  if(el) el.innerHTML = (numpadValue||'　')+'<span class="yen">円</span>';
+}
+function numSubmit(){
+  if(numpadValue==='') return;
+  const val = +numpadValue;
+  submitAnswer(val);
+}
+
+/* =========================================================
+   採点
+   ========================================================= */
+function submitAnswer(val){
+  if(val===answer) reward();
+  else wrongAnswer();
+}
+
+function updateDailyStats(correct){
+  state.today.solved++;
+  if(correct) state.today.correct++;
+}
+
+function reward(){
+  state.totalStars++;
+  state.combo = (state.combo||0)+1;
+  if(state.combo>state.maxCombo) state.maxCombo = state.combo;
+  const bonus = state.combo>0 && state.combo%5===0;
+  state.medals += bonus ? 3 : 1;
+  updateDailyStats(true);
+  const leveledUp = checkLevelUp();
+  saveState();
+  renderStatus();
+  playCorrect();
+  spawnConfetti();
+  showMascot('correct');
+  document.getElementById('message').textContent = bonus ? '🎉 ５れんぞく ボーナス！ +3🪙' : '🎉 せいかい！';
+  document.getElementById('hintArea').innerHTML='';
+  checkBadges();
+  if(!leveledUp) setTimeout(nextGame, 950);
+  else setTimeout(nextGame, 1600);
+}
+
+function wrongAnswer(){
+  state.combo = 0;
+  updateDailyStats(false);
+  saveState();
+  playWrong();
+  showMascot('wrong');
+  wrongCount++;
+  if(wrongCount>=2){
+    const hint = currentHint || (typeof answer==='number' ? ('こたえは '+answer+'円 → '+breakdown(answer)) : 'もういちど よく みてみよう');
+    document.getElementById('message').textContent='😊 ヒントを みてみよう';
+    document.getElementById('hintArea').innerHTML = '<div class="hintBox">💡 '+hint+'</div><button class="skipBtn" onclick="nextGame()">つぎの もんだいへ ▶</button>';
+  }else{
+    document.getElementById('message').textContent='😊 もういちど、ちょうせん！';
+  }
+}
+
+function checkLevelUp(){
+  let leveledUp=false;
+  const prevUnlocked = unlockedModes().map(m=>m.id);
+  while(state.totalStars >= state.level*5){
+    state.level++;
+    leveledUp=true;
+  }
+  if(leveledUp){
+    const newUnlocked = unlockedModes().map(m=>m.id).filter(id=>!prevUnlocked.includes(id));
+    showLevelUp(newUnlocked);
+  }
+  return leveledUp;
+}
+function showLevelUp(newModeIds){
+  playLevelUp();
+  showMascot('levelup');
+  document.getElementById('lvNum').textContent = state.level;
+  const names = MODES.filter(m=>newModeIds.includes(m.id)).map(m=>m.name);
+  document.getElementById('lvUnlock').innerHTML = names.length
+    ? 'あたらしい ゲームが あそべるよ！<br>'+names.join('、')
+    : '';
+  document.getElementById('levelupOverlay').classList.remove('hidden');
+}
+function closeLevelup(){
+  document.getElementById('levelupOverlay').classList.add('hidden');
+}
+
+/* =========================================================
+   バッジ / ずかん
+   ========================================================= */
+const BADGES = [
+  {id:'first', name:'はじめの いっぽ', emoji:'🥉', cond:s=>s.totalStars>=1},
+  {id:'combo3', name:'3れんぞく', emoji:'🔥', cond:s=>s.maxCombo>=3},
+  {id:'combo10', name:'10れんぞく', emoji:'💥', cond:s=>s.maxCombo>=10},
+  {id:'star10', name:'スター10', emoji:'⭐', cond:s=>s.totalStars>=10},
+  {id:'star50', name:'スター50', emoji:'🌟', cond:s=>s.totalStars>=50},
+  {id:'star100', name:'スター100', emoji:'✨', cond:s=>s.totalStars>=100},
+  {id:'lv3', name:'レベル3', emoji:'🥈', cond:s=>s.level>=3},
+  {id:'lv5', name:'レベル5', emoji:'🥇', cond:s=>s.level>=5},
+  {id:'lv8', name:'レベル8', emoji:'🏆', cond:s=>s.level>=8},
+  {id:'allmodes', name:'ぜんぶ せいは', emoji:'🗺️', cond:s=>s.level>=6},
+  {id:'days3', name:'3にち れんぞく', emoji:'📅', cond:s=>(s.playDates||[]).length>=3}
+];
+function checkBadges(){
+  BADGES.forEach(b=>{
+    if(!state.badges.includes(b.id) && b.cond(state)){
+      state.badges.push(b.id);
+      showToast('🏅 あたらしい バッジ「'+b.name+'」をゲット！', true);
+      playBadge();
+    }
+  });
+  saveState();
+}
+
+/* =========================================================
+   おみせ（ショップ）
+   ========================================================= */
+const ITEMS = [
+  {id:'ribbon', emoji:'🎀', name:'リボン', cost:15},
+  {id:'glasses', emoji:'🕶️', name:'サングラス', cost:20},
+  {id:'scarf', emoji:'🧣', name:'マフラー', cost:25},
+  {id:'hat', emoji:'🎩', name:'シルクハット', cost:30},
+  {id:'flower', emoji:'🌸', name:'はなかざり', cost:35},
+  {id:'crown', emoji:'👑', name:'おうかん', cost:80}
+];
+function renderShop(){
+  document.getElementById('shopMedalCount').textContent = state.medals;
+  document.getElementById('itemGrid').innerHTML = ITEMS.map(it=>{
+    const owned = state.owned.includes(it.id);
+    const equipped = state.equipped===it.id;
+    let btn;
+    if(!owned){
+      const can = state.medals>=it.cost;
+      btn = '<button class="shopBtn" '+(can?'':'disabled')+' onclick="buyItem(\''+it.id+'\')">かう 🪙'+it.cost+'</button>';
+    }else if(equipped){
+      btn = '<button class="shopBtn equipped" onclick="equipItem(\''+it.id+'\')">そうびちゅう</button>';
+    }else{
+      btn = '<button class="shopBtn owned" onclick="equipItem(\''+it.id+'\')">そうびする</button>';
+    }
+    return '<div class="shopItem"><div class="emo">'+it.emoji+'</div><div class="nm">'+it.name+'</div>'+
+      '<div class="cost">🪙 '+it.cost+'</div>'+btn+'</div>';
+  }).join('');
+}
+function buyItem(id){
+  const it = ITEMS.find(i=>i.id===id);
+  if(!it || state.owned.includes(id) || state.medals<it.cost) return;
+  state.medals -= it.cost;
+  state.owned.push(id);
+  state.equipped = id;
+  saveState();
+  renderStatus();
+  playCoin();
+  showToast('🎀 '+it.name+'を てにいれた！');
+  renderShop();
+}
+function equipItem(id){
+  state.equipped = state.equipped===id ? null : id;
+  saveState();
+  renderStatus();
+  renderShop();
+}
+
+/* =========================================================
+   ずかん画面
+   ========================================================= */
+function renderCollection(){
+  document.getElementById('badgeGrid').innerHTML = BADGES.map(b=>{
+    const got = state.badges.includes(b.id);
+    return '<div class="badgeCell '+(got?'':'locked')+'">'+
+      '<div class="emo">'+(got?b.emoji:'❔')+'</div>'+
+      '<div class="nm">'+(got?b.name:'？？？')+'</div></div>';
+  }).join('');
+}
+
+/* =========================================================
+   せってい画面
+   ========================================================= */
+function renderSettings(){
+  document.getElementById('soundToggle').checked = state.soundOn;
+  const acc = state.today.solved ? Math.round((state.today.correct/state.today.solved)*100) : 0;
+  document.getElementById('parentStats').innerHTML =
+    'きょう といた もんだい：<b>'+state.today.solved+'もん</b>（せいかい '+state.today.correct+'もん・'+acc+'%）<br>'+
+    'ぜんぶの スター：<b>'+state.totalStars+'こ</b>　レベル：<b>'+state.level+'</b><br>'+
+    'あそんだ にっすう：<b>'+(state.playDates||[]).length+'にち</b>';
+}
+function toggleSound(){
+  state.soundOn = document.getElementById('soundToggle').checked;
+  saveState();
+  if(state.soundOn){ ensureAudio(); playCoin(); }
+}
+function resetProgress(){
+  if(!confirm('きろくを ぜんぶ けしますか？\nこのそうさは もとに もどせません。')) return;
+  if(!confirm('ほんとうに よろしいですか？')) return;
+  localStorage.removeItem('kt_state_v2');
+  localStorage.removeItem('kt_level');
+  localStorage.removeItem('kt_stars');
+  loadState();
+  renderStatus();
+  renderSettings();
+  showToast('きろくを リセットしました');
+}
+
+/* =========================================================
+   起動
+   ========================================================= */
+loadState();
+renderStatus();
+</script>
+</body>
+</html>
